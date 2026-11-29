@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>POPUPS prototipo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout: catálogo editorial de moda; tarjetas en grilla, ficha en dos columnas con panel de reserva fijo */
+  --paper: #F3F2EE;
+  --surface: #FFFFFF;
+  --ink: #1E2629;
+  --muted: #5F6B6E;
+  --line: #DAD9D3;
+  --accent: #3E6B5E;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #E1EAE5;
+  --mist: #DCE6EC;
+  --mist-ink: #2F4B5C;
+  --plum: #6B5B78;
+  --plum-soft: #ECE7F0;
+  --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius: 14px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #15191A; --surface: #1E2426; --ink: #ECEDEA; --muted: #A3ADAF; --line: #2E3638;
+    --accent: #8DB8A7; --accent-ink: #12201B; --accent-soft: #24332E; --mist: #23303A; --mist-ink: #B9CFDD;
+    --plum: #B5A4C4; --plum-soft: #2D2733; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #15191A; --surface: #1E2426; --ink: #ECEDEA; --muted: #A3ADAF; --line: #2E3638;
+  --accent: #8DB8A7; --accent-ink: #12201B; --accent-soft: #24332E; --mist: #23303A; --mist-ink: #B9CFDD;
+  --plum: #B5A4C4; --plum-soft: #2D2733; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.5; }
+img { max-width: 100%; display: block; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h1, h2, h3 { text-wrap: balance; margin: 0; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+.demo { background: var(--mist); color: var(--mist-ink); font-size: 13px; text-align: center; padding: 6px 16px; }
+.top { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
+.bar { display: flex; align-items: center; gap: 16px; min-height: 64px; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
+.logo { background: none; border: 0; padding: 0; font-family: var(--font-display); font-size: 30px; letter-spacing: .06em; color: var(--ink); }
+.nav { display: flex; gap: 6px; margin-left: auto; align-items: center; flex-wrap: wrap; }
+.nav button { background: none; border: 0; padding: 8px 12px; border-radius: 999px; color: var(--ink); font-weight: 500; }
+.nav button:hover { background: var(--accent-soft); }
+.nav button.on { background: var(--accent-soft); color: var(--accent); }
+.nav .solid { background: var(--accent); color: var(--accent-ink); }
+.nav .solid:hover { background: var(--accent); opacity: .9; }
+.user { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
+.avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--plum); color: var(--surface); display: grid; place-items: center; font-weight: 600; font-size: 13px; }
+
+.btn { border: 1px solid transparent; border-radius: 999px; padding: 11px 20px; font-weight: 600; background: var(--accent); color: var(--accent-ink); }
+.btn:hover { opacity: .92; }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn.ghost:hover { border-color: var(--ink); }
+.btn.small { padding: 7px 14px; font-size: 14px; }
+.btn.block { width: 100%; }
+.link { background: none; border: 0; padding: 0; color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+.hero { padding: 48px 0 28px; display: grid; gap: 14px; }
+.hero h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(38px, 6vw, 64px); line-height: 1.02; max-width: 15ch; }
+.hero h1 em { color: var(--accent); }
+.hero p { color: var(--muted); max-width: 56ch; margin: 0; font-size: 18px; }
+
+.filters { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; display: grid; grid-template-columns: repeat(4, minmax(0,1fr)) auto; gap: 12px; align-items: end; }
+.field { display: grid; gap: 5px; }
+.field label, .lbl { font-size: 13px; font-weight: 600; color: var(--muted); }
+.field input, .field select, .field textarea { width: 100%; border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 10px 12px; }
+.field textarea { min-height: 90px; resize: vertical; }
+.field .hint { font-size: 13px; color: var(--muted); }
+.field.err input, .field.err select, .field.err textarea { border-color: var(--plum); box-shadow: 0 0 0 1px var(--plum); }
+.errmsg { font-size: 13px; color: var(--plum); font-weight: 600; }
+
+.results-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 28px 0 14px; flex-wrap: wrap; }
+.results-head h2 { font-family: var(--font-display); font-weight: 400; font-size: 30px; }
+.count { color: var(--muted); font-size: 15px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; text-align: left; padding: 0; display: flex; flex-direction: column; transition: transform .15s ease, border-color .15s ease; }
+.card:hover { transform: translateY(-2px); border-color: var(--accent); }
+.card .vis { aspect-ratio: 400 / 260; background: var(--mist); }
+.card .vis svg, .card .vis img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.card .body { padding: 14px 16px 16px; display: grid; gap: 6px; }
+.card h3 { font-size: 19px; font-weight: 600; }
+.meta { color: var(--muted); font-size: 14px; }
+.price { font-weight: 700; font-variant-numeric: tabular-nums; }
+.price small { font-weight: 500; color: var(--muted); }
+.chip { display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); width: fit-content; }
+.chip.local { background: var(--plum-soft); color: var(--plum); }
+.avail { font-size: 13px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+.empty { background: var(--surface); border: 1px dashed var(--line); border-radius: var(--radius); padding: 36px; text-align: center; color: var(--muted); display: grid; gap: 12px; justify-items: center; }
+
+.how { margin: 56px 0 24px; display: grid; gap: 18px; }
+.how h2, .cta h2, .page-title { font-family: var(--font-display); font-weight: 400; font-size: clamp(30px, 4vw, 40px); }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 18px; }
+.step { border-top: 2px solid var(--ink); padding-top: 12px; display: grid; gap: 4px; }
+.step b { font-size: 17px; }
+.step span { color: var(--muted); }
+.cta { margin: 40px 0 56px; background: var(--accent); color: var(--accent-ink); border-radius: var(--radius); padding: 32px; display: flex; gap: 24px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.cta p { margin: 6px 0 0; opacity: .85; max-width: 52ch; }
+.cta .btn { background: var(--accent-ink); color: var(--accent); }
+footer { border-top: 1px solid var(--line); padding: 24px 0 40px; color: var(--muted); font-size: 14px; }
+
+.back { margin: 22px 0 14px; }
+.gallery { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
+.gallery .main { border-radius: var(--radius); overflow: hidden; aspect-ratio: 400/260; background: var(--mist); }
+.gallery .main svg, .gallery .main img { width: 100%; height: 100%; object-fit: cover; }
+.thumbs { display: grid; gap: 10px; grid-template-rows: 1fr 1fr; }
+.thumbs button { border: 2px solid transparent; padding: 0; border-radius: 10px; overflow: hidden; background: var(--mist); }
+.thumbs button.on { border-color: var(--accent); }
+.thumbs svg { width: 100%; height: 100%; display: block; }
+.detail { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 32px; margin: 26px 0 56px; align-items: start; }
+.detail h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(34px, 5vw, 48px); line-height: 1.05; }
+.detail .lead { color: var(--muted); font-size: 17px; max-width: 62ch; }
+.sec { margin-top: 26px; display: grid; gap: 10px; }
+.sec h2 { font-size: 18px; font-weight: 700; }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 0; border-top: 1px solid var(--line); }
+.facts div { padding: 10px 0; border-bottom: 1px solid var(--line); display: grid; gap: 2px; }
+.facts dt { font-size: 13px; color: var(--muted); }
+.facts dd { margin: 0; font-weight: 600; }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.tag { border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: 14px; background: var(--surface); }
+.agenda { overflow-x: auto; }
+.agenda table { border-collapse: separate; border-spacing: 4px; font-size: 13px; }
+.agenda th { font-weight: 600; color: var(--muted); padding: 2px 6px; text-align: center; }
+.agenda th.f { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.agenda td { width: 44px; height: 28px; border-radius: 6px; background: var(--paper); border: 1px solid var(--line); }
+.agenda td.ok { background: var(--accent); border-color: var(--accent); }
+.legend { font-size: 13px; color: var(--muted); display: flex; gap: 14px; align-items: center; }
+.legend i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 5px; }
+.panel { position: sticky; top: 84px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; display: grid; gap: 12px; }
+.panel .big { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.panel .note { font-size: 13px; color: var(--muted); }
+
+.modal-bg { position: fixed; inset: 0; background: rgba(20, 26, 28, .5); display: grid; place-items: center; padding: 16px; z-index: 50; }
+.modal { background: var(--surface); border-radius: var(--radius); width: min(520px, 100%); max-height: calc(100% - 16px); overflow: auto; padding: 24px; display: grid; gap: 14px; }
+.modal h2 { font-family: var(--font-display); font-weight: 400; font-size: 30px; }
+.modal .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.modal .actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+.done { display: grid; gap: 12px; text-align: center; justify-items: center; padding: 8px 0; }
+.done .mark { width: 54px; height: 54px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-size: 26px; }
+.summary { background: var(--paper); border-radius: 10px; padding: 12px 14px; font-size: 14px; text-align: left; width: 100%; display: grid; gap: 2px; }
+
+.auth { max-width: 420px; margin: 48px auto 72px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; display: grid; gap: 14px; }
+.auth h1 { font-family: var(--font-display); font-weight: 400; font-size: 36px; }
+.reason { background: var(--mist); color: var(--mist-ink); border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+.google { display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+.or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; }
+.or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+.form-page { margin: 28px 0 64px; display: grid; gap: 20px; max-width: 820px; }
+.form-page > p { color: var(--muted); margin: -8px 0 0; }
+.block-f { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; display: grid; gap: 14px; }
+.block-f h2 { font-size: 18px; display: flex; gap: 10px; align-items: baseline; }
+.block-f h2 span { color: var(--muted); font-weight: 500; font-size: 14px; }
+.cols { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
+.cols3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; }
+.options { display: grid; gap: 8px; }
+.opt { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: 10px; padding: 12px; cursor: pointer; }
+.opt input { margin-top: 4px; }
+.opt b { display: block; }
+.opt small { color: var(--muted); }
+.checks { display: flex; flex-wrap: wrap; gap: 8px; }
+.checks label { border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: 14px; display: flex; gap: 6px; align-items: center; cursor: pointer; }
+.pick td { padding: 0; }
+.pick button { width: 44px; height: 30px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); }
+.pick button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); }
+.drop { border: 1.5px dashed var(--line); border-radius: var(--radius); padding: 20px; text-align: center; display: grid; gap: 6px; justify-items: center; color: var(--muted); }
+.drop input { display: none; }
+.photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
+.photo { position: relative; border-radius: 10px; overflow: hidden; aspect-ratio: 4/3; background: var(--mist); }
+.photo img { width: 100%; height: 100%; object-fit: cover; }
+.photo button { position: absolute; top: 6px; right: 6px; border: 0; background: var(--surface); color: var(--ink); border-radius: 999px; width: 26px; height: 26px; font-size: 14px; line-height: 1; }
+.photo .first { position: absolute; left: 6px; bottom: 6px; background: var(--surface); font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+.errbox { background: var(--plum-soft); color: var(--plum); border-radius: 10px; padding: 12px 14px; font-size: 14px; }
+.errbox ul { margin: 6px 0 0; padding-left: 18px; }
+.form-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+
+.dash { margin: 28px 0 64px; display: grid; gap: 30px; }
+.dash-head { display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; }
+.dash-head p { margin: 4px 0 0; color: var(--muted); }
+.dash h2 { font-size: 20px; display: flex; gap: 10px; align-items: center; }
+.badge { background: var(--accent); color: var(--accent-ink); font-size: 12px; border-radius: 999px; padding: 2px 9px; }
+.list { display: grid; gap: 12px; margin-top: 12px; }
+.req { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 14px; align-items: center; }
+.req h3 { font-size: 17px; }
+.req .when { font-weight: 600; font-variant-numeric: tabular-nums; }
+.req q { color: var(--muted); font-size: 14px; display: block; margin-top: 4px; }
+.req .acts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.state { font-size: 13px; font-weight: 600; padding: 4px 11px; border-radius: 999px; white-space: nowrap; }
+.st-pub, .st-ok { background: var(--accent-soft); color: var(--accent); }
+.st-pend { background: var(--mist); color: var(--mist-ink); }
+.st-draft { background: var(--paper); color: var(--muted); border: 1px solid var(--line); }
+.st-no { background: var(--plum-soft); color: var(--plum); }
+.space-row { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; display: grid; grid-template-columns: 120px minmax(0,1fr) auto; gap: 16px; align-items: center; }
+.space-row .th { border-radius: 10px; overflow: hidden; aspect-ratio: 400/260; background: var(--mist); }
+.space-row .th svg, .space-row .th img { width: 100%; height: 100%; object-fit: cover; }
+.space-row h3 { font-size: 17px; }
+.space-row .side { display: grid; gap: 8px; justify-items: end; }
+
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 12px 18px; border-radius: 12px; font-size: 15px; z-index: 60; max-width: calc(100% - 32px); box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+
+.hours { display: grid; gap: 0; border-top: 1px solid var(--line); max-width: 420px; }
+.hours div { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.hours .off { color: var(--muted); }
+.cost { background: var(--paper); border-radius: 10px; padding: 12px 14px; display: grid; gap: 6px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.cost div { display: flex; justify-content: space-between; gap: 12px; }
+.cost .tot { border-top: 1px solid var(--line); padding-top: 8px; font-weight: 700; font-size: 16px; }
+.cost .muted { color: var(--muted); }
+.dayrow { display: grid; grid-template-columns: 150px 1fr auto 1fr; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.dayrow label { display: flex; gap: 8px; align-items: center; font-weight: 600; cursor: pointer; }
+.dayrow select { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 7px 10px; }
+.dayrow select:disabled { opacity: .45; }
+.dayrow span { color: var(--muted); font-size: 14px; }
+.blocked { display: flex; gap: 8px; align-items: end; flex-wrap: wrap; }
+.blocked .field { width: 200px; }
+.chipx { display: inline-flex; gap: 6px; align-items: center; border: 1px solid var(--line); border-radius: 999px; padding: 4px 6px 4px 12px; font-size: 14px; background: var(--surface); }
+.chipx button { border: 0; background: var(--paper); border-radius: 999px; width: 22px; height: 22px; font-size: 12px; }
+.sugg { background: var(--accent-soft); color: var(--ink); border-radius: 10px; padding: 12px 14px; font-size: 14px; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.sugg b { color: var(--accent); }
+.chat { display: grid; gap: 10px; max-height: 340px; overflow-y: auto; padding: 4px 2px; }
+.msg { max-width: 82%; padding: 10px 13px; border-radius: 14px; font-size: 15px; display: grid; gap: 2px; }
+.msg small { font-size: 12px; color: var(--muted); }
+.msg.them { background: var(--paper); border: 1px solid var(--line); justify-self: start; border-bottom-left-radius: 4px; }
+.msg.me { background: var(--accent-soft); justify-self: end; border-bottom-right-radius: 4px; }
+.typing { font-size: 13px; color: var(--muted); font-style: italic; }
+.sendrow { display: flex; gap: 8px; }
+.sendrow input { flex: 1; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 10px 14px; }
+.ctx { background: var(--paper); border-radius: 10px; padding: 10px 12px; font-size: 14px; color: var(--muted); }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-right: 6px; }
+
+.badges { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip.inst { background: var(--mist); color: var(--mist-ink); }
+.chip.new { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+.detail .badges { margin-top: 10px; }
+.gallery.one { grid-template-columns: 1fr; }
+.gallery.one .main { aspect-ratio: 21 / 9; }
+.thumbs img, .vis img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sys { text-align: center; font-size: 13px; color: var(--muted); padding: 2px 0; }
+.msg.prop { background: var(--surface); border: 1.5px solid var(--accent); gap: 6px; }
+.msg.prop .pr { font-weight: 700; font-size: 18px; font-variant-numeric: tabular-nums; }
+.msg.prop .pr small { font-weight: 500; font-size: 12px; }
+.msg.prop .btn, .msg.prop .state { justify-self: start; }
+#propzone .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.theme { width: 38px; height: 38px; padding: 0; border: 1px solid var(--line); border-radius: 50%; font-size: 17px; line-height: 1; display: grid; place-items: center; }
+
+.wk { display: grid; grid-template-columns: 150px minmax(0,1fr); gap: 12px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.sw { display: flex; gap: 10px; align-items: center; font-weight: 600; cursor: pointer; padding-top: 6px; }
+.sw input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.tgl { width: 36px; height: 20px; border-radius: 999px; background: var(--line); position: relative; flex: none; transition: background .15s; }
+.tgl::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--surface); transition: left .15s; }
+.sw input:checked + .tgl { background: var(--accent); }
+.sw input:checked + .tgl::after { left: 18px; }
+.sw input:focus-visible + .tgl { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rgs { display: grid; gap: 8px; justify-items: start; }
+.rgs .off { color: var(--muted); padding-top: 6px; }
+.rgi { display: flex; gap: 8px; align-items: center; }
+.rgi select { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 7px 10px; }
+.rgi span { color: var(--muted); font-size: 14px; }
+.rgi .x { border: 0; background: var(--paper); border-radius: 999px; width: 26px; height: 26px; font-size: 12px; color: var(--muted); }
+.addr { font-size: 14px; }
+
+.theme { background: none; color: var(--ink); cursor: pointer; flex: none; }
+.modal > * { min-width: 0; }
+.sendrow input { min-width: 0; }
+.ctx { overflow-wrap: anywhere; }
+.cost div span:last-child { white-space: nowrap; }
+.checks label { white-space: nowrap; }
+
+@media (max-width: 860px) {
+  .filters { grid-template-columns: 1fr 1fr; }
+  .filters .btn { grid-column: 1 / -1; }
+  .detail { grid-template-columns: 1fr; }
+  .panel { position: static; }
+  .steps { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .bar { min-height: 0; gap: 4px 10px; padding-top: 8px; padding-bottom: 6px; }
+  .logo { font-size: 24px; }
+  .theme { margin-left: auto; width: 34px; height: 34px; }
+  .nav { order: 3; width: calc(100% + 40px); margin: 0 -20px; padding: 2px 20px 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav button { white-space: nowrap; padding: 7px 12px; font-size: 14px; }
+  .user { flex: none; }
+  .demo { font-size: 12px; padding: 5px 12px; }
+  .hero { padding: 28px 0 20px; }
+  .modal { padding: 18px; }
+  .modal h2 { font-size: 26px; }
+  .msg { max-width: 92%; }
+  .nav .lg { display: none; }
+  #propzone .row { grid-template-columns: 1fr; }
+  .gallery { grid-template-columns: 1fr; }
+  .thumbs { grid-template-rows: none; grid-template-columns: 1fr 1fr; }
+  .cols, .cols3, .modal .row, .facts { grid-template-columns: 1fr; }
+  .req { grid-template-columns: 1fr; }
+  .req .acts { justify-content: flex-start; }
+  .space-row { grid-template-columns: 90px minmax(0,1fr); }
+  .space-row .side { grid-column: 1 / -1; justify-items: start; grid-auto-flow: column; justify-content: start; align-items: center; }
+  .cta { padding: 24px; }
+  .wk { grid-template-columns: 1fr; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="demo">Prototipo para entrevistas · los datos son de ejemplo y no se guarda nada</div>
+<div id="app"></div>
+<div id="layer"></div>
+
+<script>
+const DAYS = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+const DAYS_LONG = ['lunes','martes','miércoles','jueves','viernes','sábado','domingo'];
+const PERIODS = { manana:[8,12,'Mañana (08 a 12 h)'], tarde:[12,18,'Tarde (12 a 18 h)'], noche:[18,23,'Noche (18 a 23 h)'] };
+const FEE = 0.10;
+const PAL = [['#C9D6CF','#3E6B5E'],['#D8D2C4','#6B5B78'],['#CBD6DE','#2F4B5C'],['#DCD3DA','#5E4B63'],['#D3D9CB','#4E6447'],['#D6D0C8','#3E4A52'],['#C8D2D8','#5A6B4E'],['#DAD4CC','#34565F']];
+
+const hh = h => `${String(h).padStart(2,'0')}:00`;
+function sched(days, from, to, extra = {}) { const o = {}; days.forEach(d => o[d] = [from, to]); return Object.assign(o, extra); }
+
+const SPACES = [
+  { id:'atelier-rambla', name:'Atelier Rambla', barrio:'Pocitos', zona:'A dos cuadras de la rambla, sobre una calle comercial', tipo:'rincon', rubro:'Tienda de diseño y deco', m2:12, precio:{modo:'dia', monto:2400}, flujo:'Alto · unas 800 personas por día', minimo:'1 día', incluye:['Vidriera compartida','Probador','Mostrador','Wi-Fi'], desc:'Rincón junto a la vidriera dentro de una tienda de diseño que abre todos los días. Ideal para ropa, accesorios o cerámica que combine con objetos de deco.', avail: sched(['Jue','Vie','Sáb','Dom'],11,20), blocked:['2026-12-24','2026-12-31'], cond:{montaje:'El mismo día, una hora antes de abrir', guarda:'Sí, en el depósito de la tienda', deposito:'No se pide'}, pal:0 },
+  { id:'cafe-lumbre', name:'Café Lumbre', barrio:'Punta Carretas', zona:'Frente a una plaza, zona de paseo', tipo:'local', rubro:'Café de especialidad', m2:45, precio:{modo:'consultar'}, flujo:'Medio · público de barrio y paseo', minimo:'1 tarde', incluye:['Local entero','Servicio de café','Mesas y sillas','Baño','Wi-Fi'], desc:'Los lunes y martes de tarde el café cierra al público. En ese horario se ofrece el local entero para un pop-up, con servicio básico de café para tus clientas.', avail: sched(['Lun','Mar'],14,20), blocked:[], cond:{montaje:'Desde las 13:00 del mismo día', guarda:'No, hay que retirar todo al cerrar', deposito:'$ 3.000, se devuelve al terminar'}, pal:1 },
+  { id:'lino-taller', name:'Lino Taller', barrio:'Punta Carretas', zona:'Calle Ellauri, cerca de la rambla', tipo:'rincon', rubro:'Tienda de ropa de lino', m2:10, precio:{modo:'dia', monto:2200}, flujo:'Alto · mucha gente de paso los sábados', minimo:'2 días', incluye:['Perchero','Probador compartido','Vidriera compartida','Wi-Fi'], desc:'Tienda de ropa de lino que ofrece un rincón a marcas que complementen: calzado, joyería, carteras o accesorios.', avail: sched(['Mar','Mié','Vie'],11,20,{ 'Jue':[[11,14],[17,20]], 'Sáb':[10,14] }), blocked:[], cond:{montaje:'El día anterior, después del cierre', guarda:'Sí', deposito:'No se pide'}, pal:4 },
+  { id:'vinoteca-ellauri', name:'Vinoteca del Puerto', barrio:'Punta Carretas', zona:'A una cuadra del faro', tipo:'local', rubro:'Vinoteca', m2:35, precio:{modo:'hora', monto:550}, flujo:'Medio · público adulto del barrio', minimo:'3 horas', incluye:['Local entero','Mesas altas','Iluminación cálida','Baño'], desc:'La vinoteca no abre al público los lunes, y los domingos solo de noche. En esos horarios se ofrece el local para presentaciones y pop-ups chicos.', avail: { 'Lun':[10,19], 'Dom':[11,17] }, blocked:['2026-12-07'], cond:{montaje:'Una hora antes, incluida en el precio', guarda:'No', deposito:'$ 2.000, se devuelve al terminar'}, pal:2 },
+  { id:'casa-solano', name:'Casa Solano', barrio:'Punta Carretas', zona:'Cerca del shopping', tipo:'rincon', rubro:'Concept store', m2:14, precio:{modo:'consultar'}, flujo:'Alto · público de compras', minimo:'1 semana', incluye:['Vidriera a la calle','Probador','Percheros','Wi-Fi'], desc:'Concept store de indumentaria y objetos que rota marcas invitadas cada semana. Buscan marcas uruguayas de autor.', avail: sched(['Jue','Vie','Sáb','Dom'],10,21), blocked:[], cond:{montaje:'El miércoles antes de la semana reservada', guarda:'Sí', deposito:'A acordar con el comercio'}, pal:3 },
+  { id:'libreria-sur', name:'Librería Sur', barrio:'Ciudad Vieja', zona:'Peatonal Sarandí', tipo:'rincon', rubro:'Librería', m2:8, precio:{modo:'dia', monto:1500}, flujo:'Alto · turistas y oficinas', minimo:'2 días', incluye:['Mesa expositora','Iluminación','Wi-Fi'], desc:'Mesa y pared libre en el fondo de una librería sobre la peatonal. Mucho movimiento de turistas al mediodía.', avail: sched(['Lun','Mar','Mié','Jue','Vie'],11,17), blocked:[], cond:{montaje:'El mismo día, antes de abrir', guarda:'Sí', deposito:'No se pide'}, pal:2 },
+  { id:'casa-mar', name:'Casa Mar', barrio:'Carrasco', zona:'Avenida Arocena', tipo:'rincon', rubro:'Concept store', m2:15, precio:{modo:'dia', monto:3200}, flujo:'Medio · más público el fin de semana', minimo:'1 día', incluye:['Vidriera a la calle','Probador','Estacionamiento','Wi-Fi'], desc:'Espacio con vidriera propia dentro de un concept store de indumentaria y objetos. Público de poder adquisitivo medio-alto.', avail: sched(['Vie','Sáb','Dom'],11,20), blocked:['2026-11-21'], cond:{montaje:'El día anterior', guarda:'Sí', deposito:'$ 5.000, se devuelve al terminar'}, pal:3 },
+  { id:'galeria-cordon', name:'Galería Cordón', barrio:'Cordón', zona:'Cerca de 18 de Julio', tipo:'local', rubro:'Galería de arte', m2:30, precio:{modo:'hora', monto:600}, flujo:'Medio · sube mucho en inauguraciones', minimo:'3 horas', incluye:['Sala entera','Paredes para colgar','Iluminación','Baño'], desc:'Sala de la galería disponible los fines de semana de tarde y noche, entre muestras. Funciona bien para lanzamientos con brindis.', avail: sched(['Sáb','Dom'],14,23), blocked:[], cond:{montaje:'Dos horas antes', guarda:'No', deposito:'No se pide'}, pal:4 },
+  { id:'estudio-rodo', name:'Estudio Rodó', barrio:'Parque Rodó', zona:'Frente al parque', tipo:'rincon', rubro:'Estudio de diseño', m2:20, precio:{modo:'consultar'}, flujo:'Bajo · público que viene a propósito', minimo:'3 días', incluye:['Showroom','Percheros','Espejo de cuerpo entero','Wi-Fi'], desc:'Showroom tranquilo dentro de un estudio de diseño. Sirve para ventas con cita o presentaciones de colección.', avail: sched(['Mié','Jue','Vie'],14,20), blocked:[], cond:{montaje:'A coordinar', guarda:'Sí', deposito:'No se pide'}, pal:5 },
+  { id:'bar-ochenta', name:'Bar Ochenta', barrio:'Centro', zona:'Cerca de Plaza Cagancha', tipo:'local', rubro:'Bar', m2:60, precio:{modo:'hora', monto:650}, flujo:'Alto · mucha gente de paso', minimo:'3 horas', incluye:['Local entero','Barra','Mesas','Baño'], desc:'El bar abre de noche. De mañana y al mediodía el local queda libre para ferias, pop-ups o presentaciones.', avail: sched(['Lun','Mar','Mié','Jue','Vie'],8,14), blocked:[], cond:{montaje:'Desde las 07:30', guarda:'No', deposito:'$ 3.000, se devuelve al terminar'}, pal:6 },
+  { id:'bruma', name:'Bruma', barrio:'Buceo', zona:'Cerca del puerto del Buceo', tipo:'rincon', rubro:'Tienda de ropa', m2:10, precio:{modo:'dia', monto:1900}, flujo:'Medio · clientas fijas del barrio', minimo:'1 día', incluye:['Perchero','Probador compartido','Mostrador','Wi-Fi'], desc:'Una tienda de ropa que ofrece un rincón a marcas complementarias: accesorios, joyería o calzado.', avail: sched(['Mar','Mié','Jue','Vie','Sáb'],11,20), blocked:['2026-12-08'], cond:{montaje:'El mismo día, antes de abrir', guarda:'Sí', deposito:'No se pide'}, pal:7 },
+];
+
+const EXTRA = {
+  'atelier-rambla':{instant:true, cancel:'moderada', resp:'Responde en menos de 2 h'},
+  'cafe-lumbre':{cancel:'flexible', resp:'Responde en el día'},
+  'lino-taller':{instant:true, cancel:'flexible', nuevo:true},
+  'vinoteca-ellauri':{cancel:'moderada', nuevo:true},
+  'casa-solano':{cancel:'estricta', resp:'Responde en menos de 2 h'},
+  'libreria-sur':{instant:true, cancel:'flexible'},
+  'casa-mar':{cancel:'estricta'},
+  'galeria-cordon':{cancel:'moderada', resp:'Responde en el día'},
+  'estudio-rodo':{cancel:'flexible', nuevo:true},
+  'bar-ochenta':{cancel:'moderada'},
+  'bruma':{instant:true, cancel:'flexible', resp:'Responde en menos de 2 h'},
+};
+SPACES.forEach(s => Object.assign(s, EXTRA[s.id] || {}));
+const PHOTOS = {
+  'atelier-rambla':['deco','ceramica','fachada'], 'cafe-lumbre':['cafe','cafe2'], 'lino-taller':['espejo','percheros'],
+  'vinoteca-ellauri':['vinoteca'], 'casa-solano':['percheros2','fachada','espejo'], 'libreria-sur':['libreria'],
+  'casa-mar':['percheros','ceramica'], 'galeria-cordon':['galeria'], 'estudio-rodo':['espejo','percheros2'],
+  'bar-ochenta':['bar','cafe2'], 'bruma':['percheros2','percheros','espejo'],
+};
+SPACES.forEach(s => s.photos = PHOTOS[s.id] || []);
+function pic(s, i) { const n = (s.photos || [])[i]; return n ? `<img src="photos/${n}.jpg" alt="Foto de ${esc(s.name)}" loading="lazy">` : visual(s.pal, i); }
+const CANCEL = {
+  flexible:['Flexible','Reembolso total si cancelás hasta 24 h antes.'],
+  moderada:['Moderada','Reembolso del 50% si cancelás hasta 7 días antes.'],
+  estricta:['Estricta','Reembolso del 50% si cancelás hasta 30 días antes.'],
+};
+const DEMO_CONTACT = 'Dirección y celular del comercio: Av. Ejemplo 1234 · 099 000 000 (datos de ejemplo)';
+function mask(t) {
+  return t.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[mail oculto]').replace(/(\+?\d[\d\s-]{6,}\d)/g, '[teléfono oculto]');
+}
+
+const now = () => { const d = new Date(); return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
+const state = {
+  view: 'home', spaceId: null, user: null, after: null, reason: '',
+  f: { barrio:'', fecha:'', horario:'', tipo:'' },
+  mine: [
+    { id:'atelier-rambla', ref:'atelier-rambla', estado:'pub' },
+    { id:'sala-fondo', name:'Atelier Rambla · sala del fondo', barrio:'Pocitos', tipo:'rincon', m2:18, estado:'draft', pal:3 }
+  ],
+  reqs: [
+    { id:1, marca:'Nube Tejidos', rubro:'Tejidos artesanales', cuando:'Sáb 28/11 · 14:00 a 18:00', espacio:'Atelier Rambla', total:'$ 2.640', estado:'pend', unread:true, msgs:[{ from:'marca', t:'10:12', text:'Hola! Lanzamos la colección de verano. Llevamos perchero y una mesa chica. Se puede colgar algo en la vidriera?' }] },
+    { id:2, marca:'Barro', rubro:'Cerámica utilitaria', cuando:'Jue 3/12 · 17:00 a 20:00', espacio:'Atelier Rambla', total:'$ 2.640', estado:'pend', unread:true, msgs:[{ from:'marca', t:'Ayer', text:'Queremos hacer una tarde de venta con un taller corto de 30 minutos. Hay enchufe cerca del rincón?' }] },
+    { id:3, marca:'Andén', rubro:'Calzado de cuero', cuando:'Vie 4/12 al Sáb 5/12 · 11:00 a 20:00', espacio:'Atelier Rambla', total:'$ 5.280', estado:'pend', unread:false, msgs:[{ from:'marca', t:'Lun', text:'Pop-up de dos días por fin de año. Necesitaríamos dejar la mercadería de un día para el otro. Si querés escribime al 099 123 456 y lo hablamos.' }] },
+  ],
+  mySent: [],
+  thread: null,
+  photos: [], blocked: []
+};
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => '$ ' + Math.round(Number(n)).toLocaleString('es-UY');
+const byId = id => SPACES.find(s => s.id === id);
+const unit = m => m === 'dia' ? 'por día' : m === 'hora' ? 'por hora' : '';
+const today = new Date(); today.setHours(12,0,0,0);
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const dayKey = v => { const d = new Date(v + 'T12:00'); return DAYS[(d.getDay() + 6) % 7]; };
+const fmtDate = v => { const d = new Date(v + 'T12:00'); return `${DAYS[(d.getDay()+6)%7]} ${d.getDate()}/${d.getMonth()+1}`; };
+const rangesOf = r => !r ? [] : Array.isArray(r[0]) ? r : [r];
+const rangeTxt = r => rangesOf(r).map(([a,b]) => `${hh(a)} a ${hh(b)}`).join(' y ');
+const openOn = (s, v) => !!s.avail[dayKey(v)] && !s.blocked.includes(v);
+
+function priceHTML(p) { return p.modo === 'consultar' ? 'Precio a consultar' : `${money(p.monto)} <small>${unit(p.modo)}</small>`; }
+function daysSummary(av) {
+  const idx = DAYS.map((d,i) => av[d] ? i : -1).filter(i => i >= 0);
+  const consecutive = idx.every((v,i) => i === 0 || v === idx[i-1] + 1);
+  const days = consecutive && idx.length > 2 ? `${DAYS[idx[0]]} a ${DAYS[idx[idx.length-1]]}` : idx.map(i => DAYS[i]).join(' y ').replace(/ y (?=.* y )/g, ', ');
+  const ranges = idx.map(i => JSON.stringify(rangesOf(av[DAYS[i]])));
+  const same = ranges.every(r => r === ranges[0]);
+  const first = rangesOf(av[DAYS[idx[0]]]);
+  return same && first.length === 1 ? `${days} · ${first[0][0]} a ${first[0][1]} h` : `${days} · horario según el día`;
+}
+
+/* Ilustraciones: fachada, interior y detalle */
+function garment(x, y, c, k) {
+  const w = 26, h = 40;
+  if (k % 3 === 0) return `<path d="M${x} ${y} l-${w/2} 8 l4 10 l5 -3 v${h-12} h${w-4} v-${h-12} l5 3 l4 -10 l-${w/2} -8 q-${w/4} 7 -${w/2+2} 0z" fill="${c}"/>`;
+  if (k % 3 === 1) return `<path d="M${x-8} ${y} h16 l8 ${h} h-32z" fill="${c}"/>`;
+  return `<rect x="${x-11}" y="${y}" width="22" height="${h+4}" rx="3" fill="${c}"/>`;
+}
+function visual(pal, variant) {
+  const [wall, acc] = PAL[pal % PAL.length];
+  const tones = [acc, '#E9E4DA', '#8FA3A8', '#B9A9C2', '#A8B79E'];
+  if (variant === 0) {
+    let g = '';
+    for (let i = 0; i < 4; i++) g += garment(150 + i * 34, 120, tones[(i + pal) % tones.length], i + pal);
+    return `<svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fachada"><rect width="400" height="260" fill="${wall}"/><rect y="226" width="400" height="34" fill="#B7B3AA"/><rect x="40" y="40" width="320" height="186" fill="#F4F1EA"/><rect x="40" y="40" width="320" height="34" fill="${acc}"/>${Array.from({length:8},(_,i)=>`<rect x="${40+i*40}" y="74" width="20" height="10" fill="${acc}" opacity=".7"/>`).join('')}<rect x="60" y="96" width="210" height="130" fill="#DCE3E3"/><line x1="135" y1="112" x2="275" y2="112" stroke="#6A6F70" stroke-width="3"/>${g}<rect x="290" y="100" width="54" height="126" fill="${acc}" opacity=".85"/><circle cx="333" cy="166" r="3" fill="#F4F1EA"/><rect x="160" y="50" width="80" height="14" rx="3" fill="#F4F1EA" opacity=".9"/></svg>`;
+  }
+  if (variant === 1) {
+    let g = '';
+    for (let i = 0; i < 6; i++) g += garment(70 + i * 30, 92, tones[(i + pal + 1) % tones.length], i);
+    return `<svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interior"><rect width="400" height="260" fill="#F1EEE7"/><rect y="190" width="400" height="70" fill="${wall}"/><rect x="250" y="30" width="110" height="120" fill="#DCE3E3"/><line x1="305" y1="30" x2="305" y2="150" stroke="#F1EEE7" stroke-width="4"/><line x1="48" y1="76" x2="252" y2="76" stroke="#6A6F70" stroke-width="4"/><line x1="52" y1="76" x2="52" y2="196" stroke="#6A6F70" stroke-width="4"/><line x1="248" y1="76" x2="248" y2="196" stroke="#6A6F70" stroke-width="4"/>${g}<rect x="270" y="168" width="100" height="10" fill="${acc}"/><rect x="278" y="178" width="6" height="40" fill="${acc}"/><rect x="356" y="178" width="6" height="40" fill="${acc}"/><rect x="290" y="156" width="30" height="12" fill="${tones[3]}"/><rect x="326" y="150" width="24" height="18" fill="${tones[4]}"/></svg>`;
+  }
+  return `<svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Detalle"><rect width="400" height="260" fill="${wall}"/><rect x="60" y="60" width="280" height="8" fill="#F4F1EA"/><rect x="60" y="140" width="280" height="8" fill="#F4F1EA"/><rect x="60" y="220" width="280" height="8" fill="#F4F1EA"/><path d="M90 140 q0 -26 20 -26 h20 q10 0 10 10 v16z" fill="${acc}"/><path d="M160 140 q0 -26 20 -26 h20 q10 0 10 10 v16z" fill="${tones[2]}"/><rect x="240" y="96" width="44" height="44" rx="6" fill="${tones[3]}"/><path d="M248 96 q14 -22 28 0" stroke="${acc}" stroke-width="4" fill="none"/><rect x="90" y="176" width="36" height="44" rx="4" fill="${tones[4]}"/><rect x="140" y="186" width="60" height="34" rx="4" fill="#F4F1EA"/><circle cx="260" cy="198" r="22" fill="${acc}" opacity=".85"/><circle cx="305" cy="204" r="16" fill="${tones[1]}"/></svg>`;
+}
+
+function header() {
+  const v = state.view;
+  const nav = [
+    `<button class="${v==='home'||v==='space'?'on':''}" data-go="home">Explorar<span class="lg"> espacios</span></button>`,
+    `<button class="${v==='publish'?'on':''}" data-go="publish">Ofrecer<span class="lg"> mi</span> espacio</button>`,
+  ];
+  if (state.mySent.length) {
+    const un = state.mySent.filter(r => r.unread).length;
+    nav.push(`<button class="${v==='sent'?'on':''}" data-go="sent">Mis solicitudes${un ? ` <span class="badge">${un}</span>` : ''}</button>`);
+  }
+  if (state.user) {
+    const pend = state.reqs.filter(r => r.estado === 'pend' || r.unread).length;
+    nav.push(`<button class="${v==='mine'?'on':''}" data-go="mine">Mis espacios${pend ? ` <span class="badge">${pend}</span>` : ''}</button>`);
+    nav.push(`<span class="user"><span class="avatar">LP</span><button data-act="logout">Salir</button></span>`);
+  } else {
+    nav.push(`<button class="solid" data-go="login">Iniciar sesión</button>`);
+  }
+  const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const themeBtn = `<button class="theme" data-act="theme" aria-label="${dark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}" title="${dark ? 'Modo claro' : 'Modo oscuro'}">${dark ? '☀︎' : '☾'}</button>`;
+  return `<header class="top"><div class="wrap bar"><button class="logo" data-go="home" aria-label="POPUPS, inicio">POPUPS</button><nav class="nav" aria-label="Principal">${nav.join('')}</nav>${themeBtn}</div></header>`;
+}
+function footer() { return `<footer><div class="wrap">POPUPS · espacios para pop-ups en Montevideo · hola@popups.uy</div></footer>`; }
+
+function filtered() {
+  const f = state.f;
+  return SPACES.filter(s => {
+    if (f.barrio && s.barrio !== f.barrio) return false;
+    if (f.tipo && s.tipo !== f.tipo) return false;
+    const per = f.horario ? PERIODS[f.horario] : null;
+    const overlaps = r => !per || (r[0] < per[1] && r[1] > per[0]);
+    if (f.fecha) { if (!openOn(s, f.fecha)) return false; return rangesOf(s.avail[dayKey(f.fecha)]).some(overlaps); }
+    return Object.values(s.avail).some(r => rangesOf(r).some(overlaps));
+  });
+}
+function badges(s) {
+  const b = [];
+  if (s.instant) b.push('<span class="chip inst">Reserva inmediata</span>');
+  if (s.nuevo) b.push('<span class="chip new">Nuevo</span>');
+  if (s.resp) b.push(`<span class="chip new">${esc(s.resp)}</span>`);
+  return b.length ? `<div class="badges">${b.join('')}</div>` : '';
+}
+function card(s) {
+  return `<button class="card" data-go="space" data-id="${s.id}"><div class="vis">${pic(s, 0)}</div><div class="body"><span class="chip ${s.tipo==='local'?'local':''}">${s.tipo==='local'?'Local entero en horas libres':'Rincón dentro de una tienda'}</span><h3>${esc(s.name)}</h3><div class="meta">${esc(s.barrio)} · ${s.m2} m² · ${esc(s.rubro)}</div>${badges(s)}<div class="price">${priceHTML(s.precio)}</div><div class="avail">${daysSummary(s.avail)}</div></div></button>`;
+}
+function home() {
+  const barrios = [...new Set(SPACES.map(s => s.barrio))].sort();
+  const list = filtered();
+  const f = state.f;
+  const opt = (v, t, cur) => `<option value="${v}" ${String(cur)===String(v)?'selected':''}>${t}</option>`;
+  return `<main class="wrap">
+  <section class="hero"><h1>Tu marca,<br><em>en el lugar justo.</em></h1><p>Encontrá rincones en tiendas y locales con horas libres en Montevideo para hacer tu pop-up, lanzar una colección o vender por temporada.</p></section>
+  <form class="filters" id="filters" aria-label="Filtrar espacios">
+    <div class="field"><label for="f-barrio">Barrio</label><select id="f-barrio" name="barrio">${opt('','Todos',f.barrio)}${barrios.map(b=>opt(b,b,f.barrio)).join('')}</select></div>
+    <div class="field"><label for="f-fecha">Fecha</label><input id="f-fecha" name="fecha" type="date" min="${iso(today)}" value="${f.fecha}"></div>
+    <div class="field"><label for="f-horario">Horario</label><select id="f-horario" name="horario">${opt('','Cualquier horario',f.horario)}${Object.entries(PERIODS).map(([k,p])=>opt(k,p[2],f.horario)).join('')}</select></div>
+    <div class="field"><label for="f-tipo">Tipo de espacio</label><select id="f-tipo" name="tipo">${opt('','Todos',f.tipo)}${opt('rincon','Rincón dentro de una tienda',f.tipo)}${opt('local','Local entero en horas libres',f.tipo)}</select></div>
+    <button type="button" class="btn ghost" data-act="clear">Limpiar</button>
+  </form>
+  <div class="results-head"><h2>${f.fecha ? `Disponibles el ${fmtDate(f.fecha)}` : 'Espacios disponibles'}</h2><span class="count">${list.length} de ${SPACES.length} espacios</span></div>
+  ${list.length ? `<div class="grid">${list.map(card).join('')}</div>` : `<div class="empty"><b>No hay espacios con esos filtros.</b><span>Probá con otra fecha u horario, o mirá todos los barrios.</span><button class="btn small" data-act="clear">Ver todos</button></div>`}
+  <section class="how"><h2>Cómo funciona</h2><div class="steps">
+    <div class="step"><b>Elegí un espacio</b><span>Filtrá por barrio, fecha y horario. Cada ficha muestra qué incluye y cuánta gente pasa.</span></div>
+    <div class="step"><b>Hablá con el comercio</b><span>Mandás la solicitud, coordinás los detalles por chat y, si querés, pasás a conocer el lugar.</span></div>
+    <div class="step"><b>Armá tu pop-up</b><span>Llegás a un lugar que ya tiene clientes, estructura y servicios.</span></div>
+  </div></section>
+  <section class="cta"><div><h2>¿Tenés un local con espacio o tardes libres?</h2><p>Publicalo gratis y recibí pedidos de marcas que complementen lo que vendés.</p></div><button class="btn" data-go="publish">Ofrecer mi espacio</button></section>
+  </main>${footer()}`;
+}
+
+function space() {
+  const s = byId(state.spaceId);
+  if (!s) { state.view = 'home'; return home(); }
+  const hours = DAYS.map((d,i) => s.avail[d] ? `<div><span>${DAYS_LONG[i][0].toUpperCase()+DAYS_LONG[i].slice(1)}</span><b>${rangeTxt(s.avail[d])}</b></div>` : `<div class="off"><span>${DAYS_LONG[i][0].toUpperCase()+DAYS_LONG[i].slice(1)}</span><span>No disponible</span></div>`).join('');
+  const blocked = s.blocked.length ? `<p class="meta" style="margin:4px 0 0">Fechas puntuales no disponibles: ${s.blocked.map(fmtDate).join(', ')}.</p>` : '';
+  return `<main class="wrap">
+  <div class="back"><button class="link" data-go="home">← Volver a los espacios</button></div>
+  ${s.photos.length === 1 ? `<div class="gallery one"><div class="main">${pic(s,0)}</div></div>` : `<div class="gallery"><div class="main" id="gmain">${pic(s,0)}</div><div class="thumbs">${[1,2].filter(v => v < Math.max(s.photos.length, s.photos.length ? 0 : 3)).map(v=>`<button data-act="gal" data-v="${v}" aria-label="Ver foto ${v+1}">${pic(s,v)}</button>`).join('')}</div></div>`}
+  <div class="detail">
+    <div>
+      <span class="chip ${s.tipo==='local'?'local':''}">${s.tipo==='local'?'Local entero en horas libres':'Rincón dentro de una tienda'}</span>
+      <h1 style="margin-top:10px">${esc(s.name)}</h1>${badges(s)}
+      <p class="lead">${esc(s.desc)}</p>
+      <div class="sec"><h2>Datos del espacio</h2><dl class="facts">
+        <div><dt>Barrio</dt><dd>${esc(s.barrio)}</dd></div>
+        <div><dt>Ubicación aproximada</dt><dd>${esc(s.zona)}</dd></div>
+        <div><dt>Superficie</dt><dd>${s.m2} m²</dd></div>
+        <div><dt>Flujo de gente</dt><dd>${esc(s.flujo)}</dd></div>
+        <div><dt>Estadía mínima</dt><dd>${esc(s.minimo)}</dd></div>
+        <div><dt>Rubro del comercio</dt><dd>${esc(s.rubro)}</dd></div>
+      </dl></div>
+      <div class="sec"><h2>Qué incluye</h2><div class="tags">${s.incluye.map(i=>`<span class="tag">${esc(i)}</span>`).join('')}</div></div>
+      <div class="sec"><h2>Días y horarios</h2><div class="hours">${hours}</div>${blocked}</div>
+      <div class="sec"><h2>Condiciones</h2><dl class="facts">
+        <div><dt>Montaje</dt><dd>${esc(s.cond.montaje)}</dd></div>
+        <div><dt>Dejar mercadería de un día para otro</dt><dd>${esc(s.cond.guarda)}</dd></div>
+        <div><dt>Depósito de garantía</dt><dd>${esc(s.cond.deposito)}</dd></div>
+        <div><dt>Cancelación · ${CANCEL[s.cancel][0]}</dt><dd>${CANCEL[s.cancel][1]}</dd></div>
+        <div><dt>Ventas</dt><dd>Cada marca cobra sus ventas con su propio medio de pago</dd></div>
+      </dl></div>
+    </div>
+    <aside class="panel" aria-label="Reservar">
+      <div class="big">${s.precio.modo==='consultar'?'A consultar':money(s.precio.monto)}</div>
+      <div class="note">${s.precio.modo==='consultar'?'El comercio te pasa el precio según fechas y horario.':unit(s.precio.modo)[0].toUpperCase()+unit(s.precio.modo).slice(1)+'.'} Más 10% de tarifa de servicio de POPUPS. Estadía mínima: ${esc(s.minimo)}.</div>
+      ${s.instant && s.precio.modo!=='consultar' ? '<div class="reason">Reserva inmediata: se confirma al instante, sin esperar la aprobación del comercio.</div>' : ''}
+      <button class="btn block" data-act="reserva">${s.precio.modo==='consultar'?'Consultar y solicitar':s.instant?'Reservar ahora':'Solicitar reserva'}</button>
+      <button class="btn ghost block" data-act="visita">Coordinar una visita</button>
+      <div class="note">${s.resp ? esc(s.resp) + '. ' : ''}Cancelación ${CANCEL[s.cancel][0].toLowerCase()}: ${CANCEL[s.cancel][1].toLowerCase()}</div>
+      <div class="note">${s.instant && s.precio.modo!=='consultar' ? 'Podés escribirle al comercio por chat después de reservar.' : 'No se cobra nada hasta que el comercio acepta tu solicitud. Podés hablar con el comercio por chat antes de confirmar.'}</div>
+    </aside>
+  </div></main>${footer()}`;
+}
+
+function login() {
+  return `<main class="wrap"><form class="auth" id="loginf" novalidate>
+    <h1>Iniciá sesión</h1>
+    ${state.reason ? `<div class="reason">${esc(state.reason)}</div>` : ''}
+    <button type="button" class="btn block google" data-act="google"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M44.5 20H24v8.5h11.8C34.7 33.9 30.1 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 4.1 29.6 2 24 2 11.8 2 2 11.8 2 24s9.8 22 22 22c11 0 21-8 21-22 0-1.3-.2-2.7-.5-4z"/></svg>Continuar con Google</button>
+    <div class="or">o con tu email</div>
+    <div class="field" id="fe"><label for="l-email">Email</label><input id="l-email" type="email" autocomplete="email" placeholder="tu@email.com"></div>
+    <div class="field" id="fp"><label for="l-pass">Contraseña</label><input id="l-pass" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres"></div>
+    <div class="errmsg" id="lerr" role="alert"></div>
+    <button class="btn block" type="submit">Entrar</button>
+    <div class="meta" style="text-align:center">¿No tenés cuenta? <button type="button" class="link" data-act="google">Crear una cuenta</button></div>
+  </form></main>`;
+}
+
+const HOURS = Array.from({length:17}, (_,i) => i + 7);
+const hourOpts = (sel, from = 7, to = 23) => HOURS.filter(h => h >= from && h <= to).map(h => `<option value="${h}" ${h===sel?'selected':''}>${hh(h)}</option>`).join('');
+function publish() {
+  const feats = ['Vidriera','Probador','Percheros','Mostrador','Depósito','Wi-Fi','Baño','Accesible','Estacionamiento','Servicio de café'];
+  const rows = DAYS.map((d,i) => `<div class="wk" data-wk="${d}"><label class="sw"><input type="checkbox" data-day="${d}"><span class="tgl" aria-hidden="true"></span><span>${DAYS_LONG[i][0].toUpperCase()+DAYS_LONG[i].slice(1)}</span></label><div class="rgs" id="rgs-${d}"><span class="off">No disponible</span></div></div>`).join('');
+  return `<main class="wrap"><form class="form-page" id="pubf" novalidate>
+    <h1 class="page-title">Ofrecé tu espacio</h1>
+    <p>Publicado como Lucía Pereira. Lo revisamos en hasta 48 h antes de que aparezca en la búsqueda.</p>
+    <div id="errbox"></div>
+    <section class="block-f"><h2>1. El espacio</h2>
+      <div class="options" role="radiogroup" aria-label="Tipo de espacio">
+        <label class="opt"><input type="radio" name="tipo" value="rincon" checked><span><b>Un rincón dentro de mi tienda abierta</b><small>La marca vende al lado tuyo mientras atendés.</small></span></label>
+        <label class="opt"><input type="radio" name="tipo" value="local"><span><b>El local entero en horas que no uso</b><small>Por ejemplo, tardes en que el café o bar está cerrado.</small></span></label>
+      </div>
+      <div class="cols">
+        <div class="field" id="w-nombre"><label for="p-nombre">Nombre que ven las marcas</label><input id="p-nombre" placeholder="Ej.: Atelier Rambla · vidriera"></div>
+        <div class="field"><label for="p-rubro">Rubro de tu comercio</label><input id="p-rubro" placeholder="Ej.: tienda de deco"></div>
+        <div class="field" id="w-barrio"><label for="p-barrio">Barrio</label><select id="p-barrio"><option value="">Elegí un barrio</option>${['Buceo','Carrasco','Centro','Ciudad Vieja','Cordón','Malvín','Parque Rodó','Pocitos','Punta Carretas','Punta Gorda'].map(b=>`<option>${b}</option>`).join('')}</select></div>
+        <div class="field"><label for="p-dir">Dirección</label><input id="p-dir" placeholder="Se muestra solo cuando aceptás una solicitud"></div>
+        <div class="field" id="w-m2"><label for="p-m2">Superficie disponible (m²)</label><input id="p-m2" type="number" min="1" inputmode="numeric" placeholder="Ej.: 12"></div>
+        <div class="field"><label for="p-flujo">Flujo de gente aproximado</label><select id="p-flujo"><option>Bajo · viene a propósito</option><option selected>Medio</option><option>Alto · mucha gente de paso</option><option>No sé</option></select></div>
+      </div>
+      <div class="field"><label for="p-desc">Descripción</label><textarea id="p-desc" placeholder="Qué tipo de marcas buscás, cómo es tu público, qué se puede hacer y qué no."></textarea></div>
+      <div class="field"><span class="lbl">Qué incluye</span><div class="checks">${feats.map(x=>`<label><input type="checkbox" name="feat" value="${x}"> ${x}</label>`).join('')}</div></div>
+    </section>
+    <section class="block-f"><h2>2. Fotos <span>hasta 8</span></h2>
+      <label class="drop" for="p-fotos"><input id="p-fotos" type="file" accept="image/*" multiple><b>Subí fotos del espacio</b><span>La primera es la que se ve en la búsqueda. Los espacios con fotos reciben más pedidos.</span><span class="btn small ghost">Elegir fotos</span></label>
+      <div class="photos" id="photos"></div>
+    </section>
+    <section class="block-f" id="w-avail"><h2>3. Días y horarios</h2>
+      <p class="meta" style="margin:0">Marcá los días en que se puede usar el espacio y desde qué hora hasta qué hora.</p>
+      <div>${rows}</div>
+      <div class="field"><span class="lbl">Fechas puntuales en que no está disponible</span>
+        <div class="blocked"><div class="field"><input id="p-block" type="date" min="${iso(today)}" aria-label="Fecha no disponible"></div><button type="button" class="btn small ghost" data-act="addblock">Agregar fecha</button></div>
+        <div class="tags" id="blocks"></div>
+        <span class="hint">Por ejemplo, feriados o días en que tenés un evento propio.</span>
+      </div>
+    </section>
+    <section class="block-f"><h2>4. Precio</h2>
+      <div class="cols">
+        <div class="field"><label for="p-modo">Cómo cobrás</label><select id="p-modo"><option value="dia">Por día</option><option value="hora">Por hora</option><option value="consultar">A consultar</option></select></div>
+        <div class="field" id="w-monto"><label for="p-monto">Precio ($ UYU)</label><input id="p-monto" type="number" min="0" inputmode="numeric" placeholder="Ej.: 2000"></div>
+      </div>
+      <div id="sugg"></div>
+      <span class="hint">POPUPS cobra a la marca una tarifa de servicio del 10% sobre tu precio. Vos recibís el precio completo.</span>
+    </section>
+    <section class="block-f"><h2>5. Condiciones</h2>
+      <div class="cols">
+        <div class="field"><label for="p-min">Estadía mínima</label><select id="p-min"><option>3 horas</option><option selected>1 día</option><option>2 días</option><option>1 semana</option></select></div>
+        <div class="field"><label for="p-montaje">Cuándo puede montar la marca</label><select id="p-montaje"><option>El mismo día, antes de abrir</option><option>El día anterior, después del cierre</option><option>A coordinar con cada marca</option></select></div>
+        <div class="field"><label for="p-guarda">¿Puede dejar mercadería de un día para otro?</label><select id="p-guarda"><option>Sí</option><option>No, se retira todo al cerrar</option></select></div>
+        <div class="field"><label for="p-dep">Depósito de garantía</label><select id="p-dep"><option>No pido depósito</option><option>Sí, se devuelve al terminar</option></select></div>
+        <div class="field"><label for="p-cancel">Política de cancelación</label><select id="p-cancel">${Object.entries(CANCEL).map(([k,c])=>`<option value="${k}" ${k==='moderada'?'selected':''}>${c[0]}: ${c[1].toLowerCase()}</option>`).join('')}</select></div>
+      </div>
+      <label class="opt"><input type="checkbox" id="p-inst"><span><b>Permitir reserva inmediata</b><small>Las marcas reservan sin esperar tu aprobación, solo en los días y horarios que marcaste. Si no, aprobás cada pedido.</small></span></label>
+      <span class="hint">Cada marca cobra sus ventas con su propio medio de pago.</span>
+    </section>
+    <div class="form-actions"><button type="button" class="btn ghost" data-act="draft">Guardar borrador</button><button class="btn" type="submit">Enviar a revisión</button></div>
+  </form></main>`;
+}
+
+const ST = { pub:['Publicado','st-pub'], pend:['En revisión','st-pend'], draft:['Borrador','st-draft'] };
+function mine() {
+  const pend = state.reqs.filter(r => r.estado === 'pend').length;
+  const reqs = state.reqs.map(r => {
+    const last = r.msgs[r.msgs.length - 1];
+    const status = r.estado === 'pend' ? '' : r.estado === 'ok' ? `<span class="state st-ok">Aceptada</span>` : `<span class="state st-no">Rechazada</span>`;
+    const btns = r.estado === 'pend' ? `<button class="btn small ghost" data-act="rej" data-id="${r.id}">Rechazar</button><button class="btn small" data-act="acc" data-id="${r.id}">Aceptar</button>` : '';
+    return `<article class="req"><div><h3>${r.unread?'<span class="dot" aria-label="Mensaje nuevo"></span>':''}${esc(r.marca)} <span class="meta">· ${esc(r.rubro)}</span></h3><div class="when">${esc(r.cuando)}</div><div class="meta">Para ${esc(r.espacio)} · total ${esc(r.total)}</div><q>${last.from==='comercio'?'Vos: ':''}${esc(preview(last, r.estado==='ok'))}</q></div><div class="acts">${status}<button class="btn small ghost" data-act="chat" data-side="comercio" data-id="${r.id}">Chat</button>${btns}</div></article>`;
+  }).join('');
+  const rows = state.mine.map(m => {
+    const s = m.ref ? { ...byId(m.ref), ...m } : m;
+    const thumb = m.ref ? pic(byId(m.ref), 0) : m.photos && m.photos.length ? `<img src="${m.photos[0]}" alt="">` : visual(s.pal ?? 0, 0);
+    const [lbl, cls] = ST[m.estado];
+    const action = m.estado === 'pub' ? `<button class="link" data-go="space" data-id="${m.ref}">Ver publicación</button>`
+      : m.estado === 'pend' ? `<span class="meta">Lo revisamos en hasta 48 h</span>`
+      : `<button class="link" data-go="publish">Completar y enviar</button>`;
+    return `<article class="space-row"><div class="th">${thumb}</div><div><h3>${esc(s.name)}</h3><div class="meta">${esc(s.barrio || 'Sin barrio')}${s.m2 ? ` · ${s.m2} m²` : ''} · ${s.tipo==='local'?'Local entero':'Rincón en tienda'}</div></div><div class="side"><span class="state ${cls}">${lbl}</span>${action}</div></article>`;
+  }).join('');
+  return `<main class="wrap dash">
+    <div class="dash-head"><div><h1 class="page-title">Hola, Lucía</h1><p>${pend ? `Tenés ${pend} ${pend===1?'solicitud':'solicitudes'} para responder.` : 'Respondiste todas las solicitudes.'}</p></div><button class="btn" data-go="publish">Publicar otro espacio</button></div>
+    <section><h2>Solicitudes de marcas ${pend ? `<span class="badge">${pend}</span>` : ''}</h2><div class="list">${reqs}</div></section>
+    <section><h2>Mis espacios</h2><div class="list">${rows}</div></section>
+  </main>${footer()}`;
+}
+
+function preview(m, open) { if (m.kind === 'prop') return `Propuesta: ${money(m.prop.monto)} · ${m.prop.detalle}`; return open ? m.text : mask(m.text); }
+const SENT = { env:['Enviada · esperando respuesta','st-pend'], resp:['El comercio te respondió','st-pend'], prop:['Tenés una propuesta','st-ok'], conf:['Confirmada','st-pub'] };
+function sent() {
+  const rows = state.mySent.map(r => {
+    const last = r.msgs[r.msgs.length - 1];
+    const [lbl, cls] = SENT[r.estado];
+    return `<article class="req"><div><h3>${r.unread?'<span class="dot" aria-label="Mensaje nuevo"></span>':''}${esc(r.espacio)} <span class="meta">· ${esc(r.barrio)}</span></h3><div class="when">${esc(r.cuando)}</div><div class="meta">${esc(r.total)}</div><q>${last.from==='marca'?'Vos: ':''}${esc(preview(last, r.estado==='conf'))}</q></div><div class="acts"><span class="state ${cls}">${lbl}</span><button class="btn small" data-act="chat" data-side="marca" data-id="${r.id}">Abrir chat</button></div></article>`;
+  }).join('');
+  return `<main class="wrap dash"><div class="dash-head"><div><h1 class="page-title">Mis solicitudes</h1><p>Seguí tus pedidos y hablá con cada comercio.</p></div><button class="btn ghost" data-go="home">Buscar más espacios</button></div><div class="list">${rows}</div></main>${footer()}`;
+}
+
+function render() {
+  const views = { home, space, login, publish, mine, sent };
+  document.getElementById('app').innerHTML = header() + views[state.view]();
+  if (state.view === 'publish') { renderPhotos(); renderBlocks(); }
+}
+function go(view, opts = {}) {
+  if ((view === 'publish' || view === 'mine') && !state.user) {
+    state.after = view;
+    state.reason = view === 'publish' ? 'Para publicar tu espacio, iniciá sesión.' : 'Para ver tus espacios y solicitudes, iniciá sesión.';
+    view = 'login';
+  }
+  if (view === 'publish') { state.photos = []; state.blocked = []; }
+  state.view = view;
+  if (opts.id) state.spaceId = opts.id;
+  render();
+  window.scrollTo(0, 0);
+}
+function toast(msg) {
+  const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role','status'); t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 4000);
+}
+function doLogin() {
+  state.user = { name: 'Lucía Pereira' };
+  const next = state.after || 'mine'; state.after = null; state.reason = '';
+  go(next);
+  toast('Sesión iniciada como Lucía Pereira');
+}
+function refreshHeader() { const h = document.querySelector('header.top'); if (h) h.outerHTML = header(); if (state.view === 'mine' || state.view === 'sent') render(); }
+
+/* Modales */
+function closeModal() { document.getElementById('layer').innerHTML = ''; state.thread = null; }
+function modal(html) {
+  document.getElementById('layer').innerHTML = `<div class="modal-bg" data-act="bgclose"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;
+  const first = document.querySelector('.modal input, .modal select'); if (first) first.focus();
+}
+
+function reservaModal() {
+  const s = byId(state.spaceId);
+  const inst = s.instant && s.precio.modo !== 'consultar';
+  modal(`<h2>${inst ? 'Reservar' : 'Solicitar'} ${esc(s.name)}</h2><p class="meta" style="margin:0">${inst ? 'Este espacio tiene reserva inmediata: se confirma apenas la enviás.' : 'El comercio revisa tu pedido y te responde por chat en menos de 24 h.'}</p>
+  <form id="resf" novalidate style="display:grid;gap:12px">
+    <div class="row"><div class="field" id="r-w-marca"><label for="r-marca">Tu marca</label><input id="r-marca" placeholder="Ej.: Nube Tejidos"></div><div class="field"><label for="r-rubro">Qué vendés</label><input id="r-rubro" placeholder="Ej.: tejidos artesanales"></div></div>
+    <div class="row"><div class="field" id="r-w-ini"><label for="r-ini">Desde el día</label><input id="r-ini" type="date" min="${iso(today)}" value="${state.f.fecha && openOn(s, state.f.fecha) ? state.f.fecha : ''}"></div><div class="field"><label for="r-fin">Hasta el día</label><input id="r-fin" type="date" min="${iso(today)}"><span class="hint">Si es un solo día, dejalo vacío.</span></div></div>
+    <div class="row"><div class="field" id="r-w-hd"><label for="r-hd">Desde la hora</label><select id="r-hd" disabled><option>Elegí el día</option></select></div><div class="field" id="r-w-hh"><label for="r-hh">Hasta la hora</label><select id="r-hh" disabled><option>Elegí el día</option></select></div></div>
+    <div class="errmsg" id="r-msgday"></div>
+    <div id="costbox"></div>
+    <div class="meta" style="font-size:13px">Cancelación ${CANCEL[s.cancel][0].toLowerCase()}: ${CANCEL[s.cancel][1].toLowerCase()}</div>
+    <div class="field"><label for="r-msg">Mensaje para el comercio</label><textarea id="r-msg" placeholder="Contá qué querés hacer y qué necesitás llevar."></textarea></div>
+    <div class="errmsg" id="rerr" role="alert"></div>
+    <div class="actions"><button type="button" class="btn ghost" data-act="close">Cancelar</button><button class="btn" type="submit">${inst ? 'Confirmar reserva' : 'Enviar solicitud'}</button></div>
+  </form>`);
+  if (document.getElementById('r-ini').value) updateHours();
+  updateCost();
+}
+function rangeDays(ini, fin) {
+  const out = []; if (!ini) return out;
+  const d = new Date(ini + 'T12:00'), end = new Date((fin && fin >= ini ? fin : ini) + 'T12:00');
+  while (d <= end && out.length < 60) { out.push(iso(d)); d.setDate(d.getDate() + 1); }
+  return out;
+}
+function updateHours() {
+  const s = byId(state.spaceId); const v = document.getElementById('r-ini').value;
+  const hd = document.getElementById('r-hd'), hhSel = document.getElementById('r-hh'), msg = document.getElementById('r-msgday');
+  if (!v) return;
+  if (!openOn(s, v)) {
+    hd.disabled = hhSel.disabled = true; hd.innerHTML = hhSel.innerHTML = '<option value="">No disponible</option>';
+    const k = dayKey(v);
+    msg.textContent = s.blocked.includes(v) ? `El ${fmtDate(v)} el comercio no tiene el espacio disponible. Elegí otra fecha.` : `Los ${DAYS_LONG[DAYS.indexOf(k)]} este espacio no está disponible. Mirá los días y horarios en la ficha.`;
+    return;
+  }
+  const rs = rangesOf(s.avail[dayKey(v)]);
+  hd.innerHTML = rs.map(([a,b]) => HOURS.filter(h => h >= a && h < b).map(h => `<option value="${h}">${hh(h)}</option>`).join('')).join('');
+  hd.disabled = hhSel.disabled = false; msg.textContent = '';
+  updateTo();
+}
+function updateTo() {
+  const s = byId(state.spaceId); const v = document.getElementById('r-ini').value; if (!v || !openOn(s, v)) return;
+  const h = Number(document.getElementById('r-hd').value);
+  const r = rangesOf(s.avail[dayKey(v)]).find(([a,b]) => h >= a && h < b);
+  document.getElementById('r-hh').innerHTML = HOURS.filter(x => x > h && x <= r[1]).map(x => `<option value="${x}" ${x===r[1]?'selected':''}>${hh(x)}</option>`).join('');
+}
+function calc() {
+  const s = byId(state.spaceId);
+  const ini = document.getElementById('r-ini').value, fin = document.getElementById('r-fin').value;
+  const hd = Number(document.getElementById('r-hd').value), hhv = Number(document.getElementById('r-hh').value);
+  const all = rangeDays(ini, fin); const ok = all.filter(d => openOn(s, d));
+  const hours = hhv > hd ? hhv - hd : 0;
+  let base = null;
+  if (s.precio.modo === 'dia') base = s.precio.monto * ok.length;
+  if (s.precio.modo === 'hora') base = s.precio.monto * hours * ok.length;
+  return { s, ini, fin, hd, hhv, all, ok, hours, base };
+}
+function updateCost() {
+  const box = document.getElementById('costbox'); if (!box) return;
+  const c = calc();
+  if (!c.ini || !c.ok.length || !c.hours) { box.innerHTML = ''; return; }
+  const skipped = c.all.length - c.ok.length;
+  const daysTxt = `${c.ok.length} ${c.ok.length === 1 ? 'día' : 'días'}${skipped ? ` (no se cuentan ${skipped} en que el espacio no está disponible)` : ''}`;
+  if (c.base === null) {
+    box.innerHTML = `<div class="cost"><div><span>Espacio · ${daysTxt}</span><span>A consultar</span></div><div class="muted"><span>Tarifa de servicio POPUPS</span><span>10% del precio</span></div><div class="muted" style="display:block">El comercio te pasa el precio por chat. El total se confirma antes de pagar.</div></div>`;
+    return;
+  }
+  const fee = Math.round(c.base * FEE);
+  const detail = c.s.precio.modo === 'dia' ? `${daysTxt} × ${money(c.s.precio.monto)}` : `${c.hours} h × ${daysTxt} × ${money(c.s.precio.monto)}`;
+  box.innerHTML = `<div class="cost"><div><span>Espacio · ${detail}</span><span>${money(c.base)}</span></div><div class="muted"><span>Tarifa de servicio POPUPS (10%)</span><span>${money(fee)}</span></div><div class="tot"><span>Total</span><span>${money(c.base + fee)}</span></div></div>`;
+}
+
+function visitaModal() {
+  const s = byId(state.spaceId);
+  modal(`<h2>Visitar ${esc(s.name)}</h2><p class="meta" style="margin:0">Pasá a conocer el espacio antes de reservar. El comercio confirma el horario.</p>
+  <form id="visf" novalidate style="display:grid;gap:12px">
+    <div class="row"><div class="field" id="v-w-fecha"><label for="v-fecha">Día</label><input id="v-fecha" type="date" min="${iso(today)}"></div><div class="field"><label for="v-hora">Hora</label><select id="v-hora">${['10:00','11:00','12:00','15:00','16:00','17:00','18:00'].map(h=>`<option>${h}</option>`).join('')}</select></div></div>
+    <div class="row"><div class="field" id="v-w-nombre"><label for="v-nombre">Tu nombre</label><input id="v-nombre" autocomplete="name"></div><div class="field" id="v-w-cont"><label for="v-cont">Email o celular</label><input id="v-cont"></div></div>
+    <div class="errmsg" id="verr" role="alert"></div>
+    <div class="actions"><button type="button" class="btn ghost" data-act="close">Cancelar</button><button class="btn" type="submit">Pedir visita</button></div>
+  </form>`);
+}
+function doneModal(title, text, rows, extra = '') {
+  modal(`<div class="done"><div class="mark" aria-hidden="true">✓</div><h2>${title}</h2><p class="meta" style="margin:0">${text}</p><div class="summary">${rows.map(r=>`<div>${r}</div>`).join('')}</div><div class="actions" style="justify-content:center">${extra}<button class="btn ghost" data-act="close">Seguir viendo este espacio</button></div></div>`);
+}
+
+/* Chat */
+function threadOf(side, id) { return side === 'comercio' ? state.reqs.find(r => r.id === id) : state.mySent.find(r => r.id === id); }
+const isOpen = (side, r) => side === 'comercio' ? r.estado === 'ok' : r.estado === 'conf';
+function openChat(side, id) {
+  state.thread = { side, id, propForm: false };
+  const r = threadOf(side, id); r.unread = false;
+  const who = side === 'comercio' ? `${esc(r.marca)} · ${esc(r.rubro)}` : `${esc(r.espacio)} · ${esc(r.barrio)}`;
+  document.getElementById('layer').innerHTML = `<div class="modal-bg" data-act="bgclose"><div class="modal" role="dialog" aria-modal="true" aria-label="Chat"><h2>${who}</h2><div class="ctx">${esc(r.cuando)} · ${side==='comercio'?'para '+esc(r.espacio)+' · ':''}${esc(r.total)}</div><div id="chatnote"></div><div class="chat" id="chat" aria-live="polite"></div><div id="propzone"></div><form class="sendrow" id="chatf"><input id="chat-in" placeholder="Escribí un mensaje" autocomplete="off" aria-label="Mensaje"><button class="btn small" type="submit">Enviar</button></form><div class="actions">${side==='comercio'?'<button class="btn ghost small" data-act="propform">Enviar una propuesta</button>':''}<button class="btn ghost small" data-act="close">Cerrar</button></div></div></div>`;
+  renderChat(); refreshHeader();
+  document.getElementById('chat-in').focus();
+}
+function propCard(m, i, side, r) {
+  const p = m.prop;
+  const fee = Math.round(p.monto * FEE);
+  const action = p.estado === 'ok' ? '<span class="state st-pub">Aceptada</span>'
+    : side === 'marca' ? `<button class="btn small" data-act="acceptprop" data-i="${i}">Aceptar propuesta</button>` : '<span class="state st-pend">Esperando respuesta de la marca</span>';
+  return `<div class="msg prop ${m.from===side?'me':'them'}"><small>${m.from===side?'Vos':esc(side==='marca'?r.espacio:r.marca)} · ${esc(m.t)}</small><b>Propuesta de reserva</b><span>${esc(p.detalle)}</span><span class="pr">${money(p.monto)} <small>+ ${money(fee)} de tarifa de servicio</small></span>${action}</div>`;
+}
+function renderChat() {
+  const box = document.getElementById('chat'); if (!box || !state.thread) return;
+  const { side, id } = state.thread; const r = threadOf(side, id);
+  const open = isOpen(side, r);
+  const names = { marca: side === 'comercio' ? r.marca : 'Vos', comercio: side === 'marca' ? r.espacio : 'Vos' };
+  document.getElementById('chatnote').innerHTML = open
+    ? `<div class="sugg"><span><b>Reserva confirmada.</b> ${DEMO_CONTACT}</span></div>`
+    : `<div class="reason">Por seguridad, los teléfonos, mails y la dirección exacta se comparten cuando se confirma la reserva.</div>`;
+  box.innerHTML = r.msgs.map((m, i) => {
+    if (m.kind === 'sys') return `<div class="sys">${esc(m.text)}</div>`;
+    if (m.kind === 'prop') return propCard(m, i, side, r);
+    return `<div class="msg ${m.from===side?'me':'them'}"><small>${esc(m.from===side?'Vos':names[m.from])} · ${esc(m.t)}</small>${esc(open ? m.text : mask(m.text))}</div>`;
+  }).join('') + (r.typing ? `<div class="typing">${esc(side==='comercio'?r.marca:r.espacio)} está escribiendo…</div>` : '');
+  box.scrollTop = box.scrollHeight;
+  const pz = document.getElementById('propzone');
+  pz.innerHTML = state.thread.propForm ? `<form id="propf" class="cost" novalidate><b>Propuesta para ${esc(r.marca)}</b><div class="row"><div class="field" id="pp-w-m"><label for="pp-m">Precio total ($ UYU)</label><input id="pp-m" type="number" min="1" inputmode="numeric" placeholder="Ej.: 2400"></div><div class="field"><label for="pp-d">Fechas y horario</label><input id="pp-d" value="${esc(r.cuando)}"></div></div><span class="muted" style="display:block">La marca paga además el 10% de tarifa de servicio. Vos recibís el precio completo.</span><div class="actions"><button type="button" class="btn ghost small" data-act="propcancel">Cancelar</button><button class="btn small" type="submit">Enviar propuesta</button></div></form>` : '';
+}
+function later(side, id, fn, delay, typing = true) {
+  const r = threadOf(side, id);
+  if (typing) setTimeout(() => { r.typing = true; renderChat(); }, Math.max(600, delay - 1800));
+  setTimeout(() => {
+    r.typing = false; fn(r);
+    const open = state.thread && state.thread.side === side && state.thread.id === id;
+    if (open) renderChat(); else { r.unread = true; toast(`${side==='marca'?r.espacio:r.marca} te escribió`); refreshHeader(); }
+    refreshHeader();
+  }, delay);
+}
+function autoReply(side, id, text, delay) {
+  later(side, id, r => { r.msgs.push({ from: side === 'comercio' ? 'marca' : 'comercio', t: now(), text }); if (side === 'marca' && r.estado === 'env') r.estado = 'resp'; }, delay);
+}
+
+/* Formulario de publicación */
+function renderPhotos() {
+  const box = document.getElementById('photos'); if (!box) return;
+  box.innerHTML = state.photos.map((u,i) => `<div class="photo"><img src="${u}" alt="Foto ${i+1}">${i===0?'<span class="first">Portada</span>':''}<button type="button" data-act="rmphoto" data-i="${i}" aria-label="Quitar foto ${i+1}">✕</button></div>`).join('');
+}
+function renderBlocks() {
+  const box = document.getElementById('blocks'); if (!box) return;
+  box.innerHTML = state.blocked.map((d,i) => `<span class="chipx">${fmtDate(d)}<button type="button" data-act="rmblock" data-i="${i}" aria-label="Quitar ${fmtDate(d)}">✕</button></span>`).join('');
+}
+function rangeRow(d, a, b) {
+  return `<div class="rgi"><select data-rf="${d}" aria-label="${d} desde">${hourOpts(a, 7, 22)}</select><span>a</span><select data-rt="${d}" aria-label="${d} hasta">${hourOpts(b, 8, 23)}</select><button type="button" class="x" data-act="rmrange" aria-label="Quitar rango">✕</button></div>`;
+}
+function dayRanges(d) {
+  const box = document.getElementById('rgs-' + d);
+  return [...box.querySelectorAll('.rgi')].map(r => [Number(r.querySelector('[data-rf]').value), Number(r.querySelector('[data-rt]').value)]);
+}
+function setDay(d, on) {
+  const box = document.getElementById('rgs-' + d);
+  box.innerHTML = on ? rangeRow(d, 10, 19) + `<button type="button" class="link addr" data-act="addrange" data-d="${d}">+ Agregar otro horario</button>` : '<span class="off">No disponible</span>';
+}
+function updateSugg() {
+  const box = document.getElementById('sugg'); if (!box) return;
+  const modo = document.getElementById('p-modo').value, m2 = Number(document.getElementById('p-m2').value), barrio = document.getElementById('p-barrio').value;
+  const tipo = document.querySelector('input[name="tipo"]:checked').value;
+  if (modo === 'consultar' || !m2) { box.innerHTML = modo === 'consultar' ? '' : `<div class="sugg"><span>Completá la superficie y el barrio y te sugerimos un precio según espacios parecidos.</span></div>`; return; }
+  let pool = SPACES.filter(s => s.precio.modo === modo && s.tipo === tipo);
+  const local = pool.filter(s => s.barrio === barrio);
+  const useLocal = local.length >= 1 && barrio;
+  if (useLocal) pool = local;
+  if (!pool.length) pool = SPACES.filter(s => s.precio.modo === modo);
+  const perM2 = pool.reduce((a, s) => a + s.precio.monto / s.m2, 0) / pool.length;
+  const step = modo === 'dia' ? 100 : 50;
+  const r = v => Math.max(step * 3, Math.round(v / step) * step);
+  const est = r(perM2 * m2), lo = r(est * 0.85), hi = r(est * 1.15);
+  box.innerHTML = `<div class="sugg"><span>Precio sugerido: <b>${money(lo)} a ${money(hi)} ${unit(modo)}</b>, según ${pool.length} ${pool.length===1?'espacio parecido':'espacios parecidos'}${useLocal ? ` en ${esc(barrio)}` : ' en Montevideo'}.</span><button type="button" class="btn small" data-act="usesugg" data-v="${est}">Usar ${money(est)}</button></div>`;
+}
+function setErr(id, on) { const el = document.getElementById(id); if (el) el.classList.toggle('err', on); }
+function savePublish(estado) {
+  const v = id => document.getElementById(id).value.trim();
+  const nombre = v('p-nombre'), barrio = v('p-barrio'), m2 = v('p-m2'), modo = v('p-modo'), monto = v('p-monto');
+  const checked = [...document.querySelectorAll('[data-day]')].filter(c => c.checked).map(c => c.dataset.day);
+  const badHours = checked.filter(d => { const rs = dayRanges(d).sort((x,y) => x[0]-y[0]); return rs.some(([a,b], i) => b <= a || (i > 0 && a < rs[i-1][1])); });
+  const errs = [];
+  if (!nombre) errs.push(['w-nombre','Poné un nombre para el espacio.']);
+  if (estado === 'pend') {
+    if (!barrio) errs.push(['w-barrio','Elegí el barrio.']);
+    if (!m2 || Number(m2) <= 0) errs.push(['w-m2','Indicá la superficie en m².']);
+    if (!checked.length) errs.push(['w-avail','Marcá al menos un día disponible.']);
+    if (badHours.length) errs.push(['w-avail',`Revisá el horario de ${badHours.join(', ')}: cada rango tiene que terminar después de empezar, y los rangos no se pueden superponer.`]);
+    if (modo !== 'consultar' && (!monto || Number(monto) <= 0)) errs.push(['w-monto','Poné el precio o elegí "a consultar".']);
+  }
+  ['w-nombre','w-barrio','w-m2','w-monto'].forEach(id => setErr(id, errs.some(x => x[0] === id)));
+  const box = document.getElementById('errbox');
+  if (errs.length) { box.innerHTML = `<div class="errbox" role="alert"><b>Faltan algunos datos</b><ul>${errs.map(x=>`<li>${x[1]}</li>`).join('')}</ul></div>`; box.scrollIntoView({ block:'center' }); return; }
+  const tipo = document.querySelector('input[name="tipo"]:checked').value;
+  state.mine.unshift({ id:'n' + Date.now(), name:nombre, barrio, m2: m2 ? Number(m2) : null, tipo, estado, photos:[...state.photos], pal: state.mine.length + 2 });
+  go('mine');
+  toast(estado === 'pend' ? 'Listo. Tu espacio quedó en revisión y te avisamos cuando esté publicado.' : 'Guardaste el borrador.');
+}
+
+/* Eventos */
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]');
+  if (g) { e.preventDefault(); closeModal(); go(g.dataset.go, { id: g.dataset.id }); return; }
+  const a = e.target.closest('[data-act]');
+  if (!a) return;
+  const act = a.dataset.act;
+  if (act === 'bgclose') { if (e.target === a) { closeModal(); refreshHeader(); } return; }
+  if (act === 'close') { closeModal(); refreshHeader(); return; }
+  if (act === 'theme') {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    setTheme(next); try { localStorage.setItem('popups-theme', next); } catch (e) {}
+    const h = document.querySelector('header.top'); if (h) h.outerHTML = header();
+    return;
+  }
+  if (act === 'clear') { state.f = { barrio:'', fecha:'', horario:'', tipo:'' }; render(); return; }
+  if (act === 'gal') {
+    const main = document.getElementById('gmain'); const s = byId(state.spaceId);
+    const v = Number(a.dataset.v); const cur = Number(main.dataset.v || 0);
+    main.innerHTML = pic(s, v); main.dataset.v = v;
+    a.dataset.v = cur; a.innerHTML = pic(s, cur); a.setAttribute('aria-label', `Ver foto ${cur+1}`);
+    return;
+  }
+  if (act === 'reserva') { reservaModal(); return; }
+  if (act === 'visita') { visitaModal(); return; }
+  if (act === 'google') { doLogin(); return; }
+  if (act === 'logout') { state.user = null; go('home'); toast('Cerraste sesión'); return; }
+  if (act === 'addrange') {
+    const d = a.dataset.d; const rs = dayRanges(d); const last = rs.length ? rs[rs.length - 1][1] : 9;
+    const from = Math.min(22, last + 1), to = Math.min(23, from + 3);
+    a.insertAdjacentHTML('beforebegin', rangeRow(d, from, to)); return;
+  }
+  if (act === 'rmrange') {
+    const box = a.closest('.rgs'); a.closest('.rgi').remove();
+    if (!box.querySelector('.rgi')) { const d = box.id.slice(4); document.querySelector(`[data-day="${d}"]`).checked = false; setDay(d, false); }
+    return;
+  }
+  if (act === 'rmphoto') { state.photos.splice(Number(a.dataset.i), 1); renderPhotos(); return; }
+  if (act === 'addblock') { const v = document.getElementById('p-block').value; if (v && !state.blocked.includes(v)) { state.blocked.push(v); state.blocked.sort(); renderBlocks(); } document.getElementById('p-block').value = ''; return; }
+  if (act === 'rmblock') { state.blocked.splice(Number(a.dataset.i), 1); renderBlocks(); return; }
+  if (act === 'usesugg') { document.getElementById('p-monto').value = a.dataset.v; setErr('w-monto', false); return; }
+  if (act === 'chat') { openChat(a.dataset.side, Number(a.dataset.id)); return; }
+  if (act === 'propform') { if (state.thread) { state.thread.propForm = true; renderChat(); document.getElementById('pp-m')?.focus(); } return; }
+  if (act === 'propcancel') { if (state.thread) { state.thread.propForm = false; renderChat(); } return; }
+  if (act === 'acceptprop') {
+    const { side, id } = state.thread; const r = threadOf(side, id); const m = r.msgs[Number(a.dataset.i)];
+    m.prop.estado = 'ok'; r.estado = 'conf'; r.total = `Total ${money(m.prop.monto + Math.round(m.prop.monto * FEE))}`;
+    r.msgs.push({ kind:'sys', text:'Aceptaste la propuesta. Reserva confirmada.' });
+    renderChat(); refreshHeader(); toast('Reserva confirmada');
+    later(side, id, r2 => r2.msgs.push({ from:'comercio', t: now(), text:'¡Genial! Te esperamos. Cualquier cosa del montaje la vemos por acá.' }), 3500);
+    return;
+  }
+  if (act === 'gochat') { closeModal(); go('sent'); openChat('marca', Number(a.dataset.id)); return; }
+  if (act === 'acc' || act === 'rej') {
+    const r = state.reqs.find(x => x.id === Number(a.dataset.id));
+    r.estado = act === 'acc' ? 'ok' : 'no';
+    r.msgs.push({ from:'comercio', t: now(), text: act === 'acc' ? 'Solicitud aceptada. ¡Te esperamos! Te paso la dirección por acá.' : 'Gracias por escribir. Esta vez no vamos a poder.' });
+    render();
+    toast(act === 'acc' ? `Aceptaste a ${r.marca}. Le avisamos y le pasamos la dirección.` : `Rechazaste el pedido de ${r.marca}.`);
+    return;
+  }
+  if (act === 'draft') { savePublish('draft'); return; }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('layer').innerHTML) { closeModal(); refreshHeader(); } });
+
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.closest('#filters')) { state.f[t.name] = t.value; render(); document.getElementById(t.id)?.focus(); return; }
+  if (t.id === 'r-ini') { updateHours(); updateCost(); return; }
+  if (t.id === 'r-hd') { updateTo(); updateCost(); return; }
+  if (['r-fin','r-hh'].includes(t.id)) { updateCost(); return; }
+  if (t.dataset && t.dataset.day) { setDay(t.dataset.day, t.checked); return; }
+  if (t.id === 'p-fotos') {
+    const files = [...t.files].filter(f => f.type.startsWith('image/'));
+    const room = 8 - state.photos.length;
+    files.slice(0, room).forEach(f => state.photos.push(URL.createObjectURL(f)));
+    if (files.length > room) toast('Podés subir hasta 8 fotos.');
+    t.value = ''; renderPhotos(); return;
+  }
+  if (t.id === 'p-modo') { document.getElementById('w-monto').style.display = t.value === 'consultar' ? 'none' : ''; }
+  if (['p-modo','p-barrio','p-m2'].includes(t.id) || t.name === 'tipo') updateSugg();
+});
+document.addEventListener('input', e => { if (e.target.id === 'p-m2') updateSugg(); });
+
+document.addEventListener('submit', e => {
+  const f = e.target; e.preventDefault();
+  if (f.id === 'loginf') {
+    const em = document.getElementById('l-email').value.trim(), pw = document.getElementById('l-pass').value;
+    const okE = /^\S+@\S+\.\S+$/.test(em), okP = pw.length >= 6;
+    setErr('fe', !okE); setErr('fp', !okP);
+    document.getElementById('lerr').textContent = [okE ? '' : 'Revisá el email.', okP ? '' : 'La contraseña tiene que tener al menos 6 caracteres.'].join(' ').trim();
+    if (okE && okP) doLogin();
+    return;
+  }
+  if (f.id === 'pubf') { savePublish('pend'); return; }
+  if (f.id === 'chatf') {
+    const inp = document.getElementById('chat-in'); const text = inp.value.trim(); if (!text || !state.thread) return;
+    const { side, id } = state.thread; const r = threadOf(side, id);
+    r.msgs.push({ from: side, t: now(), text }); inp.value = ''; renderChat();
+    if (!r.replied) { r.replied = true; autoReply(side, id, side === 'marca' ? 'Dale, perfecto. Cualquier otra duda escribime por acá y lo vamos ajustando.' : '¡Genial, gracias! Lo coordinamos por acá entonces.', 3500); }
+    return;
+  }
+  if (f.id === 'propf') {
+    const v = Number(document.getElementById('pp-m').value), d = document.getElementById('pp-d').value.trim();
+    setErr('pp-w-m', !(v > 0)); if (!(v > 0)) return;
+    const { side, id } = state.thread; const r = threadOf(side, id);
+    r.msgs.push({ from:'comercio', t: now(), kind:'prop', prop:{ monto:v, detalle: d || r.cuando, estado:'pend' } });
+    state.thread.propForm = false; renderChat();
+    later(side, id, r2 => {
+      const m = r2.msgs.filter(x => x.kind === 'prop').pop(); m.prop.estado = 'ok'; r2.estado = 'ok';
+      r2.total = money(v + Math.round(v * FEE));
+      r2.msgs.push({ kind:'sys', text:`${r2.marca} aceptó la propuesta. Reserva confirmada.` });
+      r2.msgs.push({ from:'marca', t: now(), text:'¡Perfecto, acepto! Nos vemos ese día.' });
+    }, 4500);
+    return;
+  }
+  if (f.id === 'resf') {
+    const c = calc();
+    const marca = document.getElementById('r-marca').value.trim(), msg = document.getElementById('r-msg').value.trim();
+    const okIni = c.ini && openOn(c.s, c.ini);
+    setErr('r-w-marca', !marca); setErr('r-w-ini', !okIni); setErr('r-w-hh', okIni && !c.hours);
+    if (!marca || !okIni || !c.hours) { document.getElementById('rerr').textContent = !marca ? 'Completá el nombre de tu marca.' : !okIni ? 'Elegí un día en que el espacio esté disponible.' : 'La hora de fin tiene que ser después de la de inicio.'; return; }
+    const lastDay = c.ok[c.ok.length - 1];
+    const cuando = `${fmtDate(c.ok[0])}${c.ok.length > 1 ? ` al ${fmtDate(lastDay)}` : ''} · ${hh(c.hd)} a ${hh(c.hhv)}`;
+    const total = c.base === null ? 'Precio a consultar' : `Total ${money(c.base + Math.round(c.base * FEE))}`;
+    const id = Date.now();
+    const inst = c.s.instant && c.base !== null;
+    const first = { from:'marca', t: now(), text: msg || `Hola, somos ${marca}. Nos interesa el espacio para esas fechas.` };
+    const req = { id, espacio: c.s.name, barrio: c.s.barrio, cuando, total, estado: inst ? 'conf' : 'env', unread:false, msgs:[first] };
+    state.mySent.unshift(req);
+    if (inst) {
+      req.msgs.push({ kind:'sys', text:'Reserva confirmada al instante.' });
+      later('marca', id, r => r.msgs.push({ from:'comercio', t: now(), text:`¡Hola ${marca}! Ya tenemos tu reserva. Te esperamos una hora antes para montar. ¿Necesitás algo especial?` }), 6000);
+      refreshHeader();
+      doneModal('Reserva confirmada', `${esc(c.s.name)} ya tiene tu reserva. Te mandamos la dirección y el contacto del comercio.`, [`<b>${esc(marca)}</b> en ${esc(c.s.name)}`, esc(cuando), esc(total)], `<button class="btn" data-act="gochat" data-id="${id}">Ir al chat</button>`);
+      return;
+    }
+    if (c.base === null) {
+      later('marca', id, r => {
+        r.msgs.push({ from:'comercio', t: now(), text:`Hola ${marca}, gracias por escribir. ${fmtDate(c.ok[0])} lo tenemos libre. Te paso una propuesta:` });
+        const monto = 2500 * c.ok.length;
+        r.msgs.push({ from:'comercio', t: now(), kind:'prop', prop:{ monto, detalle: cuando, estado:'pend' } });
+        r.estado = 'prop';
+      }, 6000);
+    } else {
+      later('marca', id, r => {
+        r.msgs.push({ from:'comercio', t: now(), text:`Hola ${marca}, gracias por escribir. ${fmtDate(c.ok[0])} lo tenemos libre. ¿Qué vas a traer? Si querés, escribime al 099 555 123 y lo coordinamos.` });
+        r.estado = 'resp';
+      }, 6000);
+      later('marca', id, r => { r.msgs.push({ kind:'sys', text:`${c.s.name} aceptó tu solicitud. Reserva confirmada.` }); r.estado = 'conf'; }, 14000, false);
+    }
+    refreshHeader();
+    doneModal('Solicitud enviada', `${esc(c.s.name)} te responde por chat en menos de 24 h.`, [`<b>${esc(marca)}</b> en ${esc(c.s.name)}`, esc(cuando), esc(total)], `<button class="btn" data-act="gochat" data-id="${id}">Ir al chat</button>`);
+    return;
+  }
+  if (f.id === 'visf') {
+    const s = byId(state.spaceId);
+    const fecha = document.getElementById('v-fecha').value, nom = document.getElementById('v-nombre').value.trim(), cont = document.getElementById('v-cont').value.trim(), hora = document.getElementById('v-hora').value;
+    setErr('v-w-fecha', !fecha); setErr('v-w-nombre', !nom); setErr('v-w-cont', !cont);
+    if (!fecha || !nom || !cont) { document.getElementById('verr').textContent = 'Completá el día, tu nombre y cómo contactarte.'; return; }
+    doneModal('Pedido de visita enviado', `${esc(s.name)} te confirma el horario por email o WhatsApp.`, [`<b>${esc(nom)}</b> visita ${esc(s.name)}`, `${fmtDate(fecha)} a las ${hora}`, `Contacto: ${esc(cont)}`]);
+  }
+});
+
+function setTheme(t) { document.documentElement.setAttribute('data-theme', t); }
+let savedTheme = 'light';
+try { savedTheme = localStorage.getItem('popups-theme') || 'light'; } catch (e) {}
+setTheme(savedTheme);
+new MutationObserver(() => { const want = (() => { try { return localStorage.getItem('popups-theme') || 'light'; } catch (e) { return 'light'; } })(); if (document.documentElement.getAttribute('data-theme') !== want) setTheme(want); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+render();
+
+</script>
+</body>
+</html>
